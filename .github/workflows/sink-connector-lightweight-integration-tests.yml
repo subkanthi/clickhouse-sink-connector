@@ -9,6 +9,9 @@ on:
 jobs:
   build:
     runs-on: [self-hosted, linux, x64]
+    permissions:
+      contents: read
+      checks: write
     steps:
       - uses: actions/checkout@v2
       - name: Set up JDK 11
@@ -25,3 +28,13 @@ jobs:
       - name: Build Replicator with Maven
         working-directory: sink-connector-lightweight
         run: mvn test
+      - name: Publish JUnit test report
+        if: always()
+        uses: dorny/test-reporter@v1
+        with:
+          name: sink-connector-lightweight (JUnit)
+          reporter: java-junit
+          fail-on-error: "false"
+          path: |
+            sink-connector-lightweight/target/surefire-reports/*.xml
+            sink-connector-lightweight/target/failsafe-reports/*.xml
